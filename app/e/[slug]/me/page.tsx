@@ -75,7 +75,7 @@ export default async function MyProfilePage({ params }: { params: Promise<{ slug
         <MyConnectCode slug={slug} rootDomain={ROOT_DOMAIN} protocol={PROTOCOL} initialToken={connectToken} />
       )}
 
-      {!archived && <PushSettings eventId={event.id} />}
+      {!archived && <PushSettings eventId={event.id} slug={slug} matchDigest={active.match_digest} />}
       {!archived && <HomeActions slug={slug} hidden={hidden} eventName={event.name} />}
       <p className="text-sm text-muted-foreground">
         Download your data or delete your account in{" "}

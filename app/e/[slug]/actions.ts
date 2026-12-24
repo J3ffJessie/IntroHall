@@ -47,6 +47,13 @@ export async function setProfileVisibility(slug: string, visibility: "visible" |
   redirect("/me");
 }
 
+/** "New matches" digest push for this event (on by default). */
+export async function setMatchDigest(slug: string, on: boolean): Promise<string | null> {
+  const { supabase, active } = await requireActive(slug);
+  const { error } = await supabase.from("attendees").update({ match_digest: on }).eq("id", active.id);
+  return error ? "Couldn't save. Please try again." : null;
+}
+
 export async function leaveEvent(slug: string): Promise<void> {
   const { supabase, event } = await requireActive(slug);
   await supabase.rpc("leave_event", { p_event_id: event.id });

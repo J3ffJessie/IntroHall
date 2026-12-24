@@ -79,6 +79,9 @@ The design and phased delivery plan lives in `../.omc/plans/conference-network-p
   shown to connections, through this export.
 - **Notifications** (Web Push): new requests, accepted requests and QR connects, messages and announcements. On
   iPhone this needs the event added to the Home Screen.
+  - **New matches digest**: "3 new people share your interests" with names and shared interests, for people who
+    joined since your last digest. At most once an hour, 8 AM–9 PM in the event's time zone, only until the event
+    ends, and never when no one is new. Each attendee can turn it off per event under Notifications on their profile.
 - **Privacy and safety**
   - **Hide my profile** from matches; existing chats and your QR code still work.
   - **Leave event** (you can rejoin).
@@ -88,8 +91,8 @@ The design and phased delivery plan lives in `../.omc/plans/conference-network-p
 - Find and suspend organizations or people. A suspended person can't sign in and is removed from every event.
 
 ### Not built yet (ideas, roughly in priority order)
-Printable badge QR · "new matches" digest push · icebreaker prompts · "here now" presence · Add to Calendar (.ics)
-· invite emails via Resend · billing (Stripe) · custom domains.
+Icebreaker prompts · "here now" presence · Add to Calendar (.ics) · invite emails via Resend · billing (Stripe) ·
+custom domains · printable badge QR (on hold).
 
 ## Stack
 Next.js (App Router, TypeScript, Tailwind) on Vercel · Supabase (Postgres + RLS, Auth, Storage, Realtime, pg_cron, pgmq).
@@ -180,7 +183,7 @@ Supabase project ref (the `xxxx` in `https://xxxx.supabase.co`).
       ```
 - [ ] Check: **Database → Extensions** shows `pg_cron`, `pg_net` and `pgmq` enabled, and
       **Integrations → Cron** lists `kick-push-worker`, `publish-scheduled-announcements`, `rebuild-event-stats`,
-      `purge-expired-messages`, `auto-archive-events` and `purge-deleted-events`.
+      `send-match-digests`, `purge-expired-messages`, `auto-archive-events` and `purge-deleted-events`.
 - [ ] Check: **Project Settings → Data API → Exposed schemas** does not include `private`.
 
 ### 3. Edge Functions and background jobs

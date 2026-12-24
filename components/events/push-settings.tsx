@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { setMatchDigest } from "@/app/e/[slug]/actions";
 import { Button, Card } from "@/components/ui";
 import { disablePush, enablePush, getPushState, type PushState, refreshPushLink } from "@/lib/push-client";
 
@@ -33,18 +34,48 @@ function usePush(eventId: string) {
   return { state, error, busy, enable: () => run(() => enablePush(eventId)), disable: () => run(disablePush) };
 }
 
+/** The "new matches" digest switch, saved per event. */
+function MatchDigestToggle({ slug, initial }: { slug: string; initial: boolean }) {
+  const [on, setOn] = useState(initial);
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const toggle = (next: boolean) => {
+    setOn(next);
+    setError(null);
+    start(async () => {
+      const err = await setMatchDigest(slug, next);
+      if (err) { setOn(!next); setError(err); }
+    });
+  };
+  return (
+    <div className="flex flex-col gap-1 border-t border-border pt-3">
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" className="mt-1" checked={on} disabled={pending} onChange={(e) => toggle(e.target.checked)} />
+        <span>
+          <span className="font-medium text-fg">New matches</span>
+          <span className="block text-muted-foreground">
+            A roundup of new people who share your interests, at most once an hour and only during the day.
+          </span>
+        </span>
+      </label>
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+    </div>
+  );
+}
+
 /** Full control, on the profile page. */
-export function PushSettings({ eventId }: { eventId: string }) {
+export function PushSettings({ eventId, slug, matchDigest }: { eventId: string; slug: string; matchDigest: boolean }) {
   const { state, error, busy, enable, disable } = usePush(eventId);
   if (state === null) return null;
   return (
     <Card title="Notifications">
       {state === "on" && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted-foreground">On for this device: new requests, accepted requests, messages and announcements.</p>
+          <p className="text-sm text-muted-foreground">On for this device: new requests, accepted requests, messages, announcements and new matches.</p>
           <Button variant="secondary" disabled={busy} onClick={disable}>Turn off</Button>
         </div>
       )}
+      {state === "on" && <MatchDigestToggle slug={slug} initial={matchDigest} />}
       {state === "off" && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">Get a notification when someone wants to meet or messages you.</p>
